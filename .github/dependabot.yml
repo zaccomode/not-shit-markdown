@@ -1,0 +1,29 @@
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ['*']
+
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    ignore:
+      # Follows the Node that VS Code runs extensions on, not the newest one.
+      - dependency-name: "@types/node"
+        update-types: ['version-update:semver-major']
+      # Tied to engines.vscode: vsce refuses to package when the types are
+      # newer. Raise both together, by hand.
+      - dependency-name: "@types/vscode"
+        update-types: ['version-update:semver-minor', 'version-update:semver-major']
+    groups:
+      # Tiptap's packages only work together at the same version.
+      tiptap:
+        patterns: ['@tiptap/*']
+      minor-patch:
+        update-types: [minor, patch]

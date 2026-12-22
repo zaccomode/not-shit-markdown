@@ -1,0 +1,683 @@
+:root {
+  --nsm-border: var(--vscode-widget-border, var(--vscode-panel-border, rgba(128, 128, 128, 0.35)));
+  --nsm-muted: var(--vscode-descriptionForeground, rgba(128, 128, 128, 0.9));
+  --nsm-surface: var(--vscode-editorWidget-background, rgba(128, 128, 128, 0.08));
+  --nsm-hover: var(--vscode-toolbar-hoverBackground, rgba(128, 128, 128, 0.18));
+  --nsm-accent: var(--vscode-focusBorder, #0078d4);
+  --nsm-added: var(--vscode-diffEditor-insertedTextBackground, rgba(46, 160, 67, 0.22));
+  --nsm-removed: var(--vscode-diffEditor-removedTextBackground, rgba(248, 81, 73, 0.2));
+  --nsm-added-line: var(--vscode-gitDecoration-addedResourceForeground, #2ea043);
+  --nsm-removed-line: var(--vscode-gitDecoration-deletedResourceForeground, #f85149);
+  --nsm-code-font: var(--vscode-editor-font-family, ui-monospace, Menlo, Consolas, monospace);
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: var(--vscode-editor-background, #ffffff);
+  color: var(--vscode-foreground, #1f1f1f);
+  font-family: var(--vscode-font-family, system-ui, sans-serif);
+  font-size: var(--vscode-font-size, 13px);
+}
+
+/* Native controls such as checkboxes follow the theme. */
+body.vscode-dark,
+body.vscode-high-contrast:not(.vscode-high-contrast-light) {
+  color-scheme: dark;
+}
+
+body.vscode-light,
+body.vscode-high-contrast-light {
+  color-scheme: light;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+#app {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+
+/* Toolbar */
+
+.nsm-toolbar {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 10px;
+  padding: 4px 12px;
+  border-bottom: 1px solid var(--nsm-border);
+}
+
+.nsm-toolbar-group {
+  display: flex;
+  align-items: center;
+  gap: 1px;
+}
+
+.nsm-toolbar-spacer {
+  flex: 1;
+}
+
+.nsm-icon-button,
+.nsm-button,
+.nsm-progress,
+.nsm-select {
+  font: inherit;
+  color: inherit;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: none;
+  cursor: pointer;
+}
+
+.nsm-icon-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  line-height: 1;
+}
+
+.nsm-icon-button:hover:not(:disabled),
+.nsm-select:hover:not(:disabled),
+.nsm-progress:hover {
+  background: var(--nsm-hover);
+}
+
+.nsm-icon-button.nsm-active {
+  background: var(--vscode-toolbar-activeBackground, rgba(128, 128, 128, 0.3));
+}
+
+.nsm-icon-button:disabled,
+.nsm-select:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+button:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+input:focus-visible {
+  outline: 1px solid var(--nsm-accent);
+  outline-offset: 0;
+}
+
+.nsm-select {
+  padding: 3px 4px;
+  background: var(--vscode-editor-background, #ffffff);
+}
+
+.nsm-select-menu {
+  max-width: 6.5em;
+}
+
+.nsm-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  background: var(--vscode-button-secondaryBackground, rgba(128, 128, 128, 0.2));
+  color: var(--vscode-button-secondaryForeground, inherit);
+}
+
+.nsm-button:hover {
+  background: var(--vscode-button-secondaryHoverBackground, rgba(128, 128, 128, 0.3));
+}
+
+.nsm-button-primary {
+  background: var(--vscode-button-background, #0078d4);
+  color: var(--vscode-button-foreground, #ffffff);
+}
+
+.nsm-button-primary:hover {
+  background: var(--vscode-button-hoverBackground, #026ec1);
+}
+
+.nsm-progress {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 6px;
+  color: var(--nsm-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.nsm-progress-bar {
+  width: 72px;
+  height: 4px;
+  border-radius: 2px;
+  background: rgba(128, 128, 128, 0.3);
+  overflow: hidden;
+}
+
+.nsm-progress-fill {
+  display: block;
+  height: 100%;
+  background: var(--vscode-progressBar-background, #0078d4);
+  transition: width 0.2s ease;
+}
+
+.nsm-progress-complete .nsm-progress-fill {
+  background: var(--vscode-charts-green, #388a34);
+}
+
+.nsm-popover {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 12px;
+  z-index: 20;
+  display: flex;
+  gap: 6px;
+  padding: 8px;
+  border: 1px solid var(--nsm-border);
+  border-radius: 6px;
+  background: var(--vscode-editorWidget-background, #f3f3f3);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
+}
+
+.nsm-input {
+  font: inherit;
+  color: var(--vscode-input-foreground, inherit);
+  background: var(--vscode-input-background, rgba(128, 128, 128, 0.08));
+  border: 1px solid var(--vscode-input-border, var(--nsm-border));
+  border-radius: 4px;
+  padding: 4px 6px;
+}
+
+.nsm-input {
+  width: 260px;
+}
+
+/* Page */
+
+.nsm-scroll {
+  position: relative;
+  flex: 1;
+  overflow: auto;
+}
+
+.nsm-page {
+  --nsm-gutter: 28px;
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 736px) minmax(0, 1fr);
+  box-sizing: border-box;
+  min-height: 100%;
+  padding: var(--nsm-gutter) var(--nsm-gutter) 30vh;
+}
+
+.nsm-doc {
+  grid-column: 2;
+  min-width: 0;
+}
+
+/* Document */
+
+.nsm-prose {
+  position: relative;
+  outline: none;
+  color: var(--vscode-editor-foreground, #1f1f1f);
+  font-size: calc(var(--vscode-font-size, 13px) + 1.5px);
+  line-height: 1.65;
+  word-wrap: break-word;
+  white-space: pre-wrap;
+  white-space: break-spaces;
+  font-variant-ligatures: none;
+}
+
+.nsm-prose [contenteditable='false'] {
+  white-space: normal;
+}
+
+.nsm-prose > :first-child {
+  margin-top: 0;
+}
+
+.nsm-prose p {
+  margin: 0 0 0.85em;
+}
+
+.nsm-prose h1,
+.nsm-prose h2,
+.nsm-prose h3,
+.nsm-prose h4,
+.nsm-prose h5,
+.nsm-prose h6 {
+  margin: 1.5em 0 0.5em;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.nsm-prose h1 {
+  font-size: 1.9em;
+}
+
+.nsm-prose h2 {
+  font-size: 1.45em;
+  padding-bottom: 0.2em;
+  border-bottom: 1px solid var(--nsm-border);
+}
+
+.nsm-prose h3 {
+  font-size: 1.2em;
+}
+
+.nsm-prose h4,
+.nsm-prose h5,
+.nsm-prose h6 {
+  font-size: 1em;
+}
+
+.nsm-prose a {
+  color: var(--vscode-textLink-foreground, #0066bf);
+  cursor: text;
+}
+
+.nsm-prose ul,
+.nsm-prose ol {
+  margin: 0 0 0.85em;
+  padding-left: 1.6em;
+}
+
+.nsm-prose li p {
+  margin: 0;
+}
+
+.nsm-prose li ul,
+.nsm-prose li ol {
+  margin-bottom: 0;
+}
+
+.nsm-prose li + li {
+  margin-top: 0.2em;
+}
+
+.nsm-prose ul[data-type='taskList'] {
+  padding-left: 0.2em;
+  list-style: none;
+}
+
+.nsm-prose ul[data-type='taskList'] > li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55em;
+}
+
+.nsm-prose ul[data-type='taskList'] > li > label {
+  flex: 0 0 auto;
+  margin-top: 0.28em;
+  user-select: none;
+}
+
+.nsm-prose ul[data-type='taskList'] > li > label input {
+  margin: 0;
+  width: 1.05em;
+  height: 1.05em;
+  accent-color: var(--vscode-progressBar-background, #0078d4);
+  cursor: pointer;
+}
+
+.nsm-prose ul[data-type='taskList'] > li > div {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.nsm-prose ul[data-type='taskList'] > li[data-checked='true'] > div > p {
+  color: var(--nsm-muted);
+  text-decoration: line-through;
+}
+
+.nsm-prose blockquote {
+  margin: 0 0 0.85em;
+  padding: 0.1em 1em;
+  border-left: 3px solid var(--vscode-textBlockQuote-border, rgba(128, 128, 128, 0.5));
+  color: var(--nsm-muted);
+}
+
+.nsm-prose code {
+  font-family: var(--nsm-code-font);
+  font-size: 0.9em;
+  padding: 0.1em 0.3em;
+  border-radius: 3px;
+  background: var(--vscode-textCodeBlock-background, rgba(128, 128, 128, 0.16));
+}
+
+.nsm-prose pre {
+  margin: 0 0 0.85em;
+  padding: 0.75em 1em;
+  border-radius: 5px;
+  background: var(--vscode-textCodeBlock-background, rgba(128, 128, 128, 0.12));
+  overflow-x: auto;
+  white-space: pre;
+  line-height: 1.45;
+}
+
+.nsm-prose pre code {
+  padding: 0;
+  /* VS Code gives code in webviews a dimmer colour, which would show through where the theme has none. */
+  color: var(--vscode-editor-foreground, inherit);
+  background: none;
+  font-size: 0.88em;
+}
+
+.nsm-prose .nsm-code {
+  margin: 0 0 0.85em;
+  border-radius: 5px;
+  background: var(--vscode-textCodeBlock-background, rgba(128, 128, 128, 0.12));
+}
+
+.nsm-prose .nsm-code pre {
+  margin: 0;
+  padding-bottom: 0.25em;
+  background: none;
+}
+
+/* The language's name, in the bottom left corner. */
+.nsm-code-footer {
+  padding: 0 0.55em 0.35em;
+  line-height: 1;
+  user-select: none;
+}
+
+.nsm-language {
+  padding: 3px 5px;
+  border: none;
+  border-radius: 4px;
+  background: none;
+  color: var(--nsm-muted);
+  font-family: var(--vscode-font-family, system-ui, sans-serif);
+  font-size: 11px;
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.nsm-language:hover:not(:disabled) {
+  background: var(--nsm-hover);
+  color: var(--vscode-foreground, inherit);
+}
+
+.nsm-language:disabled {
+  cursor: default;
+}
+
+/* Formulas */
+
+.nsm-prose .nsm-math {
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.nsm-prose[contenteditable='false'] .nsm-math {
+  cursor: default;
+}
+
+.nsm-prose div.nsm-math {
+  margin: 0 0 0.85em;
+  padding: 0.5em 0.25em;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.nsm-prose div.nsm-math .katex-display {
+  margin: 0;
+}
+
+.nsm-prose[contenteditable='true'] .nsm-math:hover,
+.nsm-prose .nsm-math.nsm-math-editing {
+  background: var(--nsm-hover);
+}
+
+.nsm-prose .nsm-math.ProseMirror-selectednode {
+  outline: 1px solid var(--nsm-accent);
+}
+
+.nsm-prose .nsm-math.nsm-math-error {
+  color: var(--vscode-errorForeground, #f85149);
+  font-family: var(--nsm-code-font);
+  font-size: 0.9em;
+  white-space: pre-wrap;
+}
+
+.nsm-prose .nsm-math.nsm-math-empty::before {
+  color: var(--nsm-muted);
+  content: 'Formula';
+}
+
+.nsm-formula {
+  position: absolute;
+  z-index: 15;
+  box-sizing: border-box;
+  width: min(440px, calc(100% - 16px));
+  padding: 8px;
+  border: 1px solid var(--nsm-border);
+  border-radius: 6px;
+  background: var(--vscode-editorWidget-background, #f3f3f3);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
+}
+
+.nsm-formula-input {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  max-height: 40vh;
+  resize: none;
+  font-family: var(--nsm-code-font);
+}
+
+.nsm-formula-problem {
+  margin-top: 6px;
+  color: var(--vscode-errorForeground, #f85149);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.nsm-formula-hint {
+  margin-top: 6px;
+  color: var(--nsm-muted);
+  font-size: 11px;
+}
+
+.nsm-prose pre.nsm-raw-block {
+  position: relative;
+  padding-top: 1.9em;
+  border: 1px dashed var(--nsm-border);
+  background: none;
+  white-space: pre-wrap;
+}
+
+.nsm-prose pre.nsm-raw-block::before {
+  position: absolute;
+  top: 0.4em;
+  left: 1em;
+  font-family: var(--vscode-font-family, system-ui, sans-serif);
+  font-size: 0.75em;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--nsm-muted);
+  content: 'Markdown source';
+}
+
+.nsm-prose pre.nsm-raw-block[data-raw-block='frontmatter']::before {
+  content: 'Front matter';
+}
+
+.nsm-prose pre.nsm-raw-block[data-raw-block='html']::before {
+  content: 'HTML';
+}
+
+.nsm-prose hr {
+  margin: 1.6em 0;
+  border: none;
+  border-top: 1px solid var(--nsm-border);
+}
+
+.nsm-prose hr.ProseMirror-selectednode {
+  border-top-color: var(--nsm-accent);
+}
+
+.nsm-prose img {
+  max-width: 100%;
+}
+
+.nsm-prose img.ProseMirror-selectednode {
+  outline: 2px solid var(--nsm-accent);
+}
+
+.nsm-prose .tableWrapper {
+  margin: 0 0 0.85em;
+  overflow-x: auto;
+}
+
+.nsm-prose table {
+  border-collapse: collapse;
+  min-width: 50%;
+}
+
+.nsm-prose th,
+.nsm-prose td {
+  position: relative;
+  padding: 0.35em 0.75em;
+  border: 1px solid var(--nsm-border);
+  vertical-align: top;
+  text-align: left;
+}
+
+.nsm-prose th {
+  font-weight: 600;
+  background: var(--nsm-surface);
+}
+
+.nsm-prose th > p,
+.nsm-prose td > p {
+  margin: 0;
+}
+
+.nsm-prose .selectedCell::after {
+  position: absolute;
+  inset: 0;
+  background: var(--vscode-editor-selectionBackground, rgba(0, 120, 212, 0.2));
+  pointer-events: none;
+  content: '';
+}
+
+.nsm-prose p.is-editor-empty:first-child::before {
+  float: left;
+  height: 0;
+  color: var(--nsm-muted);
+  pointer-events: none;
+  content: attr(data-placeholder);
+}
+
+.nsm-prose .ProseMirror-gapcursor {
+  position: absolute;
+  display: none;
+  pointer-events: none;
+}
+
+.nsm-prose .ProseMirror-gapcursor::after {
+  position: absolute;
+  top: -2px;
+  display: block;
+  width: 20px;
+  border-top: 1px solid currentColor;
+  animation: nsm-blink 1.1s steps(2, start) infinite;
+  content: '';
+}
+
+.nsm-prose.ProseMirror-focused .ProseMirror-gapcursor {
+  display: block;
+}
+
+@keyframes nsm-blink {
+  to {
+    visibility: hidden;
+  }
+}
+
+/* Comparing with another version */
+
+.nsm-review {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-bottom: 1px solid var(--nsm-border);
+  background: var(--nsm-surface);
+}
+
+.nsm-review-summary {
+  color: var(--nsm-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.nsm-change-actions {
+  position: absolute;
+  z-index: 10;
+  display: flex;
+  gap: 1px;
+  border-radius: 5px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+  background: var(--vscode-editor-background, #ffffff);
+}
+
+.nsm-prose .nsm-added {
+  background: var(--nsm-added);
+}
+
+.nsm-prose .nsm-removed {
+  background: var(--nsm-removed);
+}
+
+.nsm-prose del.nsm-removed,
+.nsm-prose .nsm-removed :is(p, h1, h2, h3, h4, h5, h6, code),
+.nsm-prose .nsm-removed:is(p, h1, h2, h3, h4, h5, h6) {
+  text-decoration: line-through;
+  text-decoration-color: var(--nsm-removed-line);
+}
+
+/* The original half of a side-by-side diff marks removals by colour alone. */
+.nsm-side .nsm-prose .nsm-removed,
+.nsm-side .nsm-prose .nsm-removed * {
+  text-decoration: none;
+}
+
+.nsm-prose del.nsm-removed,
+.nsm-prose span.nsm-added {
+  border-radius: 2px;
+}
+
+.nsm-prose > .nsm-added,
+.nsm-prose li.nsm-added,
+.nsm-prose > .nsm-changed,
+.nsm-prose li.nsm-changed {
+  box-shadow: -3px 0 0 var(--nsm-added-line);
+}
+
+.nsm-original .nsm-prose > .nsm-changed,
+.nsm-original .nsm-prose li.nsm-changed,
+.nsm-prose > .nsm-removed,
+.nsm-prose li.nsm-removed {
+  box-shadow: -3px 0 0 var(--nsm-removed-line);
+}
+
+.nsm-prose .nsm-change-active {
+  outline: 1px solid var(--nsm-accent);
+  outline-offset: 1px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nsm-progress-fill {
+    transition: none;
+  }
+}

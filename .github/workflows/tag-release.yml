@@ -1,0 +1,69 @@
+name: Tag release
+
+# The version in package.json is the decision; the tag is bookkeeping. When a
+# commit lands on main that changes it, and CI has passed on that commit, this
+# tags it and starts the release build. See docs/release.md.
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  # For a version bump this missed, such as one in the middle of a push of
+  # several commits. Run it from main. It does not wait for CI.
+  workflow_dispatch:
+
+permissions:
+  contents: write # create the tag
+  actions: write # start release.yml
+
+concurrency:
+  group: tag-release
+  cancel-in-progress: false
+
+jobs:
+  tag:
+    # CI also runs on pull requests, whose branch could be called main.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # The commit CI passed on, and its parent to compare with.
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          fetch-depth: 2
+
+      - name: Tag the commit if it changes the version
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          MANUAL: ${{ github.event_name == 'workflow_dispatch' }}
+          REF: ${{ github.ref }}
+        run: |
+          set -euo pipefail
+          if [ "$MANUAL" = true ] && [ "$REF" != refs/heads/main ]; then
+            echo "::error::Run this from main: it tags the commit it runs on."
+            exit 1
+          fi
+
+          version="$(jq -r .version package.json)"
+          tag="v$version"
+          if [ "$MANUAL" != true ]; then
+            # The first commit has no parent, and is not a release by itself.
+            previous="$(git show HEAD^1:package.json 2> /dev/null | jq -r .version || true)"
+            if [ -z "$previous" ] || [ "$previous" = "$version" ]; then
+              echo "The version is still $version; nothing to release."
+              exit 0
+            fi
+          fi
+          if gh api "repos/$REPO/git/ref/tags/$tag" > /dev/null 2>&1; then
+            echo "$tag already exists."
+            exit 0
+          fi
+
+          gh api "repos/$REPO/git/refs" -f ref="refs/tags/$tag" -f sha="$(git rev-parse HEAD)" > /dev/null
+          # A tag made with this token does not start workflows, so start it here.
+          gh workflow run release.yml --repo "$REPO" --ref "$tag"
+          echo "Tagged $tag and started its release build."

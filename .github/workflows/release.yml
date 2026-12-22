@@ -1,0 +1,43 @@
+name: Release
+
+# Builds a v* tag into a draft GitHub release. Publishing the draft is what
+# puts the extension on the Marketplace; see publish-extension.yml.
+on:
+  push:
+    tags: ['v*']
+  # How tag-release.yml starts this. Also for running a release again, on its tag.
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Check the tag matches the version
+        run: |
+          set -euo pipefail
+          version="v$(jq -r .version package.json)"
+          if [ "$GITHUB_REF_TYPE" != tag ] || [ "$TAG" != "$version" ]; then
+            echo "::error::Run this on the tag $version, not $GITHUB_REF_TYPE $TAG."
+            exit 1
+          fi
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: xvfb-run -a npm run test:e2e
+      - run: npm run package
+
+      - name: Create the draft release
+        run: gh release create "$TAG" ./*.vsix --draft --title "Not Shit Markdown $TAG" --generate-notes --verify-tag

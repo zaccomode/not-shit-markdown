@@ -1,0 +1,679 @@
+{
+  "name": "not-shit-markdown",
+  "displayName": "Not Shit Markdown",
+  "description": "A rich Markdown editor for VS Code: edit the document itself, see what Copilot and Git changed in it, and send any passage to chat.",
+  "version": "0.1.0",
+  "publisher": "zaccomode",
+  "license": "MIT",
+  "type": "module",
+  "preview": true,
+  "icon": "images/icon.png",
+  "galleryBanner": {
+    "color": "#1f1f1f",
+    "theme": "dark"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/zaccomode/not-shit-markdown.git"
+  },
+  "homepage": "https://github.com/zaccomode/not-shit-markdown#readme",
+  "bugs": {
+    "url": "https://github.com/zaccomode/not-shit-markdown/issues"
+  },
+  "engines": {
+    "vscode": "^1.120.0"
+  },
+  "categories": [
+    "Visualization",
+    "Other"
+  ],
+  "keywords": [
+    "markdown",
+    "wysiwyg",
+    "tiptap",
+    "diff",
+    "copilot"
+  ],
+  "main": "./dist/extension.cjs",
+  "activationEvents": [
+    "onLanguage:markdown"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": true
+    },
+    "virtualWorkspaces": true
+  },
+  "contributes": {
+    "customEditors": [
+      {
+        "viewType": "notShitMarkdown.editor",
+        "displayName": "Rich Text",
+        "selector": [
+          {
+            "filenamePattern": "*.md"
+          },
+          {
+            "filenamePattern": "*.markdown"
+          }
+        ],
+        "priority": {
+          "textEditor": "default",
+          "diffEditor": "default"
+        }
+      }
+    ],
+    "commands": [
+      {
+        "command": "notShitMarkdown.open",
+        "title": "Open in Not Shit Markdown",
+        "category": "Not Shit Markdown",
+        "icon": "$(open-preview)"
+      },
+      {
+        "command": "notShitMarkdown.openAsText",
+        "title": "Open as Markdown Source",
+        "category": "Not Shit Markdown",
+        "icon": "$(go-to-file)"
+      },
+      {
+        "command": "notShitMarkdown.openDiff",
+        "title": "Compare in Not Shit Markdown",
+        "category": "Not Shit Markdown",
+        "icon": "$(open-preview)"
+      },
+      {
+        "command": "notShitMarkdown.nextChange",
+        "title": "Go to Next Change",
+        "category": "Not Shit Markdown"
+      },
+      {
+        "command": "notShitMarkdown.previousChange",
+        "title": "Go to Previous Change",
+        "category": "Not Shit Markdown"
+      },
+      {
+        "command": "notShitMarkdown.undoChange",
+        "title": "Undo This Change",
+        "category": "Not Shit Markdown"
+      },
+      {
+        "command": "notShitMarkdown.addSelectionToChat",
+        "title": "Add Selection to Chat",
+        "category": "Not Shit Markdown",
+        "icon": "$(attach)"
+      },
+      {
+        "command": "notShitMarkdown.addFileToChat",
+        "title": "Add File to Chat",
+        "category": "Not Shit Markdown"
+      },
+      {
+        "command": "notShitMarkdown.explainSelection",
+        "title": "Explain with Copilot",
+        "category": "Not Shit Markdown"
+      },
+      {
+        "command": "notShitMarkdown.editSelection",
+        "title": "Edit with Copilot…",
+        "category": "Not Shit Markdown"
+      },
+      {
+        "command": "notShitMarkdown.copyAsMarkdown",
+        "title": "Copy as Markdown",
+        "category": "Not Shit Markdown"
+      },
+      {
+        "command": "notShitMarkdown.pasteAsText",
+        "title": "Paste as Plain Text",
+        "category": "Not Shit Markdown"
+      },
+      {
+        "command": "notShitMarkdown.revealInSource",
+        "title": "Reveal in Markdown Source",
+        "category": "Not Shit Markdown"
+      },
+      {
+        "command": "notShitMarkdown.openLink",
+        "title": "Open Link",
+        "category": "Not Shit Markdown"
+      },
+      {
+        "command": "notShitMarkdown.copyLink",
+        "title": "Copy Link Address",
+        "category": "Not Shit Markdown"
+      },
+      {
+        "command": "notShitMarkdown.removeLink",
+        "title": "Remove Link",
+        "category": "Not Shit Markdown"
+      },
+      {
+        "command": "notShitMarkdown.bold",
+        "title": "Bold",
+        "category": "Not Shit Markdown"
+      },
+      {
+        "command": "notShitMarkdown.italic",
+        "title": "Italic",
+        "category": "Not Shit Markdown"
+      },
+      {
+        "command": "notShitMarkdown.strike",
+        "title": "Strikethrough",
+        "category": "Not Shit Markdown"
+      },
+      {
+        "command": "notShitMarkdown.code",
+        "title": "Inline Code",
+        "category": "Not Shit Markdown"
+      },
+      {
+        "command": "notShitMarkdown.editLink",
+        "title": "Link…",
+        "category": "Not Shit Markdown"
+      },
+      {
+        "command": "notShitMarkdown.clearFormatting",
+        "title": "Clear Formatting",
+        "category": "Not Shit Markdown"
+      },
+      {
+        "command": "notShitMarkdown.paragraph",
+        "title": "Text",
+        "category": "Not Shit Markdown"
+      },
+      {
+        "command": "notShitMarkdown.heading1",
+        "title": "Heading 1",
+        "category": "Not Shit Markdown"
+      },
+      {
+        "command": "notShitMarkdown.heading2",
+        "title": "Heading 2",
+        "category": "Not Shit Markdown"
+      },
+      {
+        "command": "notShitMarkdown.heading3",
+        "title": "Heading 3",
+        "category": "Not Shit Markdown"
+      },
+      {
+        "command": "notShitMarkdown.bulletList",
+        "title": "Bulleted List",
+        "category": "Not Shit Markdown"
+      },
+      {
+        "command": "notShitMarkdown.orderedList",
+        "title": "Numbered List",
+        "category": "Not Shit Markdown"
+      },
+      {
+        "command": "notShitMarkdown.taskList",
+        "title": "Task List",
+        "category": "Not Shit Markdown"
+      },
+      {
+        "command": "notShitMarkdown.blockquote",
+        "title": "Quote",
+        "category": "Not Shit Markdown"
+      },
+      {
+        "command": "notShitMarkdown.codeBlock",
+        "title": "Code Block",
+        "category": "Not Shit Markdown"
+      },
+      {
+        "command": "notShitMarkdown.formula",
+        "title": "Formula",
+        "category": "Not Shit Markdown"
+      },
+      {
+        "command": "notShitMarkdown.addRowBefore",
+        "title": "Insert Row Above",
+        "category": "Not Shit Markdown"
+      },
+      {
+        "command": "notShitMarkdown.addRowAfter",
+        "title": "Insert Row Below",
+        "category": "Not Shit Markdown"
+      },
+      {
+        "command": "notShitMarkdown.addColumnBefore",
+        "title": "Insert Column Left",
+        "category": "Not Shit Markdown"
+      },
+      {
+        "command": "notShitMarkdown.addColumnAfter",
+        "title": "Insert Column Right",
+        "category": "Not Shit Markdown"
+      },
+      {
+        "command": "notShitMarkdown.deleteRow",
+        "title": "Delete Row",
+        "category": "Not Shit Markdown"
+      },
+      {
+        "command": "notShitMarkdown.deleteColumn",
+        "title": "Delete Column",
+        "category": "Not Shit Markdown"
+      },
+      {
+        "command": "notShitMarkdown.deleteTable",
+        "title": "Delete Table",
+        "category": "Not Shit Markdown"
+      }
+    ],
+    "submenus": [
+      {
+        "id": "notShitMarkdown.format",
+        "label": "Format"
+      },
+      {
+        "id": "notShitMarkdown.block",
+        "label": "Turn Into"
+      },
+      {
+        "id": "notShitMarkdown.table",
+        "label": "Table"
+      }
+    ],
+    "menus": {
+      "webview/context": [
+        {
+          "command": "notShitMarkdown.addSelectionToChat",
+          "when": "webviewId == 'notShitMarkdown.editor' && webviewSection == editor && nsmHasSelection && chatIsEnabled",
+          "group": "0_chat@1"
+        },
+        {
+          "command": "notShitMarkdown.explainSelection",
+          "when": "webviewId == 'notShitMarkdown.editor' && webviewSection == editor && nsmHasSelection && chatIsEnabled",
+          "group": "0_chat@2"
+        },
+        {
+          "command": "notShitMarkdown.editSelection",
+          "when": "webviewId == 'notShitMarkdown.editor' && webviewSection == editor && nsmEditable && nsmHasSelection && chatIsEnabled",
+          "group": "0_chat@3"
+        },
+        {
+          "command": "notShitMarkdown.addFileToChat",
+          "when": "webviewId == 'notShitMarkdown.editor' && webviewSection == editor && !nsmHasSelection && chatIsEnabled",
+          "group": "0_chat@4"
+        },
+        {
+          "command": "notShitMarkdown.undoChange",
+          "when": "webviewId == 'notShitMarkdown.editor' && webviewSection == editor && nsmEditable && nsmOnChange",
+          "group": "1_change@1"
+        },
+        {
+          "command": "notShitMarkdown.openLink",
+          "when": "webviewId == 'notShitMarkdown.editor' && webviewSection == editor && nsmOnLink",
+          "group": "2_link@1"
+        },
+        {
+          "command": "notShitMarkdown.copyLink",
+          "when": "webviewId == 'notShitMarkdown.editor' && webviewSection == editor && nsmOnLink",
+          "group": "2_link@2"
+        },
+        {
+          "command": "notShitMarkdown.removeLink",
+          "when": "webviewId == 'notShitMarkdown.editor' && webviewSection == editor && nsmEditable && nsmOnLink",
+          "group": "2_link@3"
+        },
+        {
+          "submenu": "notShitMarkdown.format",
+          "when": "webviewId == 'notShitMarkdown.editor' && webviewSection == editor && nsmEditable && nsmHasSelection && !nsmInCode",
+          "group": "3_format@1"
+        },
+        {
+          "submenu": "notShitMarkdown.block",
+          "when": "webviewId == 'notShitMarkdown.editor' && webviewSection == editor && nsmEditable",
+          "group": "3_format@2"
+        },
+        {
+          "submenu": "notShitMarkdown.table",
+          "when": "webviewId == 'notShitMarkdown.editor' && webviewSection == editor && nsmEditable && nsmInTable",
+          "group": "3_format@3"
+        },
+        {
+          "command": "notShitMarkdown.copyAsMarkdown",
+          "when": "webviewId == 'notShitMarkdown.editor' && webviewSection == editor && nsmHasSelection",
+          "group": "6_source@1"
+        },
+        {
+          "command": "notShitMarkdown.pasteAsText",
+          "when": "webviewId == 'notShitMarkdown.editor' && webviewSection == editor && nsmEditable",
+          "group": "6_source@2"
+        },
+        {
+          "command": "notShitMarkdown.revealInSource",
+          "when": "webviewId == 'notShitMarkdown.editor' && webviewSection == editor",
+          "group": "6_source@3"
+        }
+      ],
+      "notShitMarkdown.format": [
+        {
+          "command": "notShitMarkdown.bold",
+          "group": "1_format@1"
+        },
+        {
+          "command": "notShitMarkdown.italic",
+          "group": "1_format@2"
+        },
+        {
+          "command": "notShitMarkdown.strike",
+          "group": "1_format@3"
+        },
+        {
+          "command": "notShitMarkdown.code",
+          "group": "1_format@4"
+        },
+        {
+          "command": "notShitMarkdown.editLink",
+          "group": "2_format@5"
+        },
+        {
+          "command": "notShitMarkdown.clearFormatting",
+          "group": "2_format@6"
+        }
+      ],
+      "notShitMarkdown.block": [
+        {
+          "command": "notShitMarkdown.paragraph",
+          "group": "1_block@1"
+        },
+        {
+          "command": "notShitMarkdown.heading1",
+          "group": "1_block@2"
+        },
+        {
+          "command": "notShitMarkdown.heading2",
+          "group": "1_block@3"
+        },
+        {
+          "command": "notShitMarkdown.heading3",
+          "group": "1_block@4"
+        },
+        {
+          "command": "notShitMarkdown.bulletList",
+          "group": "2_block@5"
+        },
+        {
+          "command": "notShitMarkdown.orderedList",
+          "group": "2_block@6"
+        },
+        {
+          "command": "notShitMarkdown.taskList",
+          "group": "2_block@7"
+        },
+        {
+          "command": "notShitMarkdown.blockquote",
+          "group": "3_block@8"
+        },
+        {
+          "command": "notShitMarkdown.codeBlock",
+          "group": "3_block@9"
+        },
+        {
+          "command": "notShitMarkdown.formula",
+          "group": "3_block@10"
+        }
+      ],
+      "notShitMarkdown.table": [
+        {
+          "command": "notShitMarkdown.addRowBefore",
+          "group": "1_table@1"
+        },
+        {
+          "command": "notShitMarkdown.addRowAfter",
+          "group": "1_table@2"
+        },
+        {
+          "command": "notShitMarkdown.addColumnBefore",
+          "group": "2_table@3"
+        },
+        {
+          "command": "notShitMarkdown.addColumnAfter",
+          "group": "2_table@4"
+        },
+        {
+          "command": "notShitMarkdown.deleteRow",
+          "group": "3_table@5"
+        },
+        {
+          "command": "notShitMarkdown.deleteColumn",
+          "group": "3_table@6"
+        },
+        {
+          "command": "notShitMarkdown.deleteTable",
+          "group": "3_table@7"
+        }
+      ],
+      "editor/title": [
+        {
+          "command": "notShitMarkdown.open",
+          "when": "resourceLangId == markdown && !isInDiffEditor && activeCustomEditorId != 'notShitMarkdown.editor'",
+          "group": "navigation"
+        },
+        {
+          "command": "notShitMarkdown.openDiff",
+          "when": "resourceLangId == markdown && isInDiffEditor && activeCustomEditorId != 'notShitMarkdown.editor'",
+          "group": "navigation"
+        }
+      ],
+      "explorer/context": [
+        {
+          "command": "notShitMarkdown.open",
+          "when": "resourceLangId == markdown",
+          "group": "navigation@90"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "notShitMarkdown.open",
+          "when": "resourceLangId == markdown"
+        },
+        {
+          "command": "notShitMarkdown.openAsText",
+          "when": "activeCustomEditorId == 'notShitMarkdown.editor'"
+        },
+        {
+          "command": "notShitMarkdown.openDiff",
+          "when": "resourceLangId == markdown && isInDiffEditor"
+        },
+        {
+          "command": "notShitMarkdown.nextChange",
+          "when": "activeCustomEditorId == 'notShitMarkdown.editor'"
+        },
+        {
+          "command": "notShitMarkdown.previousChange",
+          "when": "activeCustomEditorId == 'notShitMarkdown.editor'"
+        },
+        {
+          "command": "notShitMarkdown.undoChange",
+          "when": "activeCustomEditorId == 'notShitMarkdown.editor'"
+        },
+        {
+          "command": "notShitMarkdown.addSelectionToChat",
+          "when": "activeCustomEditorId == 'notShitMarkdown.editor'"
+        },
+        {
+          "command": "notShitMarkdown.addFileToChat",
+          "when": "activeCustomEditorId == 'notShitMarkdown.editor'"
+        },
+        {
+          "command": "notShitMarkdown.explainSelection",
+          "when": "activeCustomEditorId == 'notShitMarkdown.editor'"
+        },
+        {
+          "command": "notShitMarkdown.editSelection",
+          "when": "activeCustomEditorId == 'notShitMarkdown.editor'"
+        },
+        {
+          "command": "notShitMarkdown.copyAsMarkdown",
+          "when": "activeCustomEditorId == 'notShitMarkdown.editor'"
+        },
+        {
+          "command": "notShitMarkdown.pasteAsText",
+          "when": "activeCustomEditorId == 'notShitMarkdown.editor'"
+        },
+        {
+          "command": "notShitMarkdown.revealInSource",
+          "when": "activeCustomEditorId == 'notShitMarkdown.editor'"
+        },
+        {
+          "command": "notShitMarkdown.openLink",
+          "when": "activeCustomEditorId == 'notShitMarkdown.editor'"
+        },
+        {
+          "command": "notShitMarkdown.copyLink",
+          "when": "activeCustomEditorId == 'notShitMarkdown.editor'"
+        },
+        {
+          "command": "notShitMarkdown.removeLink",
+          "when": "activeCustomEditorId == 'notShitMarkdown.editor'"
+        },
+        {
+          "command": "notShitMarkdown.bold",
+          "when": "activeCustomEditorId == 'notShitMarkdown.editor'"
+        },
+        {
+          "command": "notShitMarkdown.italic",
+          "when": "activeCustomEditorId == 'notShitMarkdown.editor'"
+        },
+        {
+          "command": "notShitMarkdown.strike",
+          "when": "activeCustomEditorId == 'notShitMarkdown.editor'"
+        },
+        {
+          "command": "notShitMarkdown.code",
+          "when": "activeCustomEditorId == 'notShitMarkdown.editor'"
+        },
+        {
+          "command": "notShitMarkdown.editLink",
+          "when": "activeCustomEditorId == 'notShitMarkdown.editor'"
+        },
+        {
+          "command": "notShitMarkdown.clearFormatting",
+          "when": "activeCustomEditorId == 'notShitMarkdown.editor'"
+        },
+        {
+          "command": "notShitMarkdown.paragraph",
+          "when": "activeCustomEditorId == 'notShitMarkdown.editor'"
+        },
+        {
+          "command": "notShitMarkdown.heading1",
+          "when": "activeCustomEditorId == 'notShitMarkdown.editor'"
+        },
+        {
+          "command": "notShitMarkdown.heading2",
+          "when": "activeCustomEditorId == 'notShitMarkdown.editor'"
+        },
+        {
+          "command": "notShitMarkdown.heading3",
+          "when": "activeCustomEditorId == 'notShitMarkdown.editor'"
+        },
+        {
+          "command": "notShitMarkdown.bulletList",
+          "when": "activeCustomEditorId == 'notShitMarkdown.editor'"
+        },
+        {
+          "command": "notShitMarkdown.orderedList",
+          "when": "activeCustomEditorId == 'notShitMarkdown.editor'"
+        },
+        {
+          "command": "notShitMarkdown.taskList",
+          "when": "activeCustomEditorId == 'notShitMarkdown.editor'"
+        },
+        {
+          "command": "notShitMarkdown.blockquote",
+          "when": "activeCustomEditorId == 'notShitMarkdown.editor'"
+        },
+        {
+          "command": "notShitMarkdown.codeBlock",
+          "when": "activeCustomEditorId == 'notShitMarkdown.editor'"
+        },
+        {
+          "command": "notShitMarkdown.formula",
+          "when": "activeCustomEditorId == 'notShitMarkdown.editor'"
+        },
+        {
+          "command": "notShitMarkdown.addRowBefore",
+          "when": "activeCustomEditorId == 'notShitMarkdown.editor'"
+        },
+        {
+          "command": "notShitMarkdown.addRowAfter",
+          "when": "activeCustomEditorId == 'notShitMarkdown.editor'"
+        },
+        {
+          "command": "notShitMarkdown.addColumnBefore",
+          "when": "activeCustomEditorId == 'notShitMarkdown.editor'"
+        },
+        {
+          "command": "notShitMarkdown.addColumnAfter",
+          "when": "activeCustomEditorId == 'notShitMarkdown.editor'"
+        },
+        {
+          "command": "notShitMarkdown.deleteRow",
+          "when": "activeCustomEditorId == 'notShitMarkdown.editor'"
+        },
+        {
+          "command": "notShitMarkdown.deleteColumn",
+          "when": "activeCustomEditorId == 'notShitMarkdown.editor'"
+        },
+        {
+          "command": "notShitMarkdown.deleteTable",
+          "when": "activeCustomEditorId == 'notShitMarkdown.editor'"
+        }
+      ]
+    },
+    "keybindings": [
+      {
+        "command": "notShitMarkdown.nextChange",
+        "key": "alt+f5",
+        "when": "activeCustomEditorId == 'notShitMarkdown.editor'"
+      },
+      {
+        "command": "notShitMarkdown.previousChange",
+        "key": "shift+alt+f5",
+        "when": "activeCustomEditorId == 'notShitMarkdown.editor'"
+      }
+    ]
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "watch": "node scripts/build.mjs --watch",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:e2e": "npm run build && node scripts/run-e2e.mjs",
+    "test:ui": "npm run build && node scripts/run-ui.mjs",
+    "harness": "npm run build && node scripts/harness-server.mjs",
+    "package": "npm run build -- --production && vsce package --no-dependencies",
+    "vscode:prepublish": "npm run build -- --production"
+  },
+  "devDependencies": {
+    "@tiptap/core": "^3.35.2",
+    "@tiptap/extension-image": "^3.35.2",
+    "@tiptap/extension-list": "^3.35.2",
+    "@tiptap/extension-table": "^3.35.2",
+    "@tiptap/extensions": "^3.35.2",
+    "@tiptap/markdown": "^3.35.2",
+    "@tiptap/pm": "^3.35.2",
+    "@tiptap/starter-kit": "^3.35.2",
+    "@types/node": "^22.20.0",
+    "@types/vscode": "~1.120.0",
+    "@vscode/codicons": "0.0.46-24",
+    "@vscode/test-electron": "^3.1.0",
+    "@vscode/vsce": "^4.1.1",
+    "esbuild": "^0.28.2",
+    "jsonc-parser": "^3.3.1",
+    "katex": "^0.19.1",
+    "marked": "^17.0.6",
+    "node-diff3": "^4.0.0",
+    "playwright-core": "^1.66.0",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2",
+    "vscode-oniguruma": "^2.0.1",
+    "vscode-textmate": "^9.4.1"
+  }
+}

@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Not Shit Markdown harness</title>
+  <link rel="stylesheet" href="/webview/codicon.css">
+  <link rel="stylesheet" href="/webview/katex/katex.min.css">
+  <link rel="stylesheet" href="/webview/main.css">
+  <style>
+    /* A stand-in for the theme variables VS Code provides to webviews. */
+    body.vscode-dark {
+      --vscode-editor-background: #1f1f1f; --vscode-editor-foreground: #cccccc; --vscode-foreground: #cccccc;
+      --vscode-editorWidget-background: #252526; --vscode-widget-border: #3c3c3c;
+      --vscode-descriptionForeground: #9d9d9d; --vscode-textLink-foreground: #4daafc;
+      --vscode-button-background: #0078d4; --vscode-button-foreground: #ffffff;
+      --vscode-input-background: #313131; --vscode-input-foreground: #cccccc;
+    }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+  <script>
+    // Plays the part of the extension host so the editor can be tried in a browser.
+    // ?theme=dark, ?empty, and ?side=original or ?side=modified for half of a diff.
+    const before = `---
+title: Release plan
+---
+
+# Release plan
+
+Ship the **new API** by March. See the [spec](https://example.com/spec) and \`config.release_date\`.
+
+- [x] Draft the design
+- [ ] Review with the team
+  - [ ] Follow up on comments
+- [ ] Ship it
+
+## Notes
+
+> Keep the old endpoint alive for one release.
+
+| Area | Owner | State |
+|------|-------|-------|
+| API  | Sam   | done  |
+| Docs | Lee   | open  |
+
+\`\`\`ts
+const releaseDate = config.release_date
+\`\`\`
+`
+    const after = before.replace('by March', 'by late April').replace('- [ ] Ship it', '- [ ] Ship it\n- [ ] Announce it').replace('Lee   | open', 'Kim   | done')
+    const params = new URLSearchParams(location.search)
+    const side = params.get('side')
+    document.body.classList.add(params.get('theme') === 'dark' ? 'vscode-dark' : 'vscode-light')
+    const state = { text: params.has('empty') ? '' : side === 'modified' ? after : before, version: 1, baseline: null, log: [] }
+    const send = (message) => window.postMessage(message, '*')
+    const setText = (text, ack) => {
+      state.text = text
+      state.version += 1
+      send({ type: 'sync', text, version: state.version, ...(ack === undefined ? {} : { ack }) })
+    }
+    const setBaseline = (kind, label, text) => {
+      state.baseline = kind && { kind, label, text }
+      send({ type: 'baseline', baseline: state.baseline, side })
+    }
+
+    function handle(message) {
+      state.log.push(message)
+      switch (message.type) {
+        case 'ready':
+          send({ type: 'init', sessionId: 'harness', text: state.text, version: state.version, resourceBase: '/assets', mathMacros: {}, editable: side !== 'original', debug: true })
+          if (side) setBaseline('diff', 'the other version', side === 'original' ? after : before)
+          break
+        case 'edit':
+          setText(message.text, message.id)
+          break
+        case 'stopComparing':
+          setBaseline(null)
+          break
+      }
+    }
+
+    window.acquireVsCodeApi = () => ({ postMessage: (message) => setTimeout(() => handle(structuredClone(message)), 0) })
+    window.harness = {
+      state,
+      /** Edits the document as chat would, leaving the edits to be decided: `harness.chatEdit()`. */
+      chatEdit(change = () => after) {
+        const old = state.baseline?.text ?? state.text
+        setText(change(state.text))
+        setBaseline('chat', 'the text before chat edited it', old)
+      },
+    }
+  </script>
+  <script src="/webview/main.js"></script>
+</body>
+</html>

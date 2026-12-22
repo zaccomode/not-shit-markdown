@@ -1,0 +1,16 @@
+{
+  "name": "chat-fixture",
+  "publisher": "nsm-test",
+  "version": "0.0.1",
+  "description": "Stands in for Copilot in scripts/run-ui.mjs: answers `@fixture` by editing plan.md.",
+  "engines": { "vscode": "^1.120.0" },
+  "main": "./extension.cjs",
+  "activationEvents": ["*"],
+  "enabledApiProposals": ["chatParticipantAdditions", "chatParticipantPrivate", "defaultChatParticipant", "chatProvider"],
+  "contributes": {
+    "languageModelChatProviders": [{ "vendor": "copilot", "displayName": "Fixture" }],
+    "chatParticipants": [
+      { "id": "nsm-test.agent", "name": "fixture", "fullName": "Fixture", "locations": ["panel"], "modes": ["agent", "ask", "edit"] }
+    ]
+  }
+}

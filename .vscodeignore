@@ -1,0 +1,13 @@
+**
+!dist/extension.cjs
+!dist/onig.wasm
+!dist/webview/main.js
+!dist/webview/main.css
+!dist/webview/codicon.css
+!dist/webview/codicon.ttf
+!dist/webview/katex/**
+!images/icon.png
+!package.json
+!README.md
+!CHANGELOG.md
+!LICENSE

@@ -2,11 +2,10 @@
   "name": "not-shit-markdown",
   "displayName": "Not Shit Markdown",
   "description": "A rich Markdown editor for VS Code: edit the document itself, see what Copilot and Git changed in it, and send any passage to chat.",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "publisher": "zaccomode",
   "license": "MIT",
   "type": "module",
-  "preview": true,
   "icon": "images/icon.png",
   "galleryBanner": {
     "color": "#1f1f1f",

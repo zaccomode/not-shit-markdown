@@ -50,7 +50,7 @@ Markdown diffs opened in VS Code, such as from Source Control, are shown side by
 | A table            | Insert and delete rows and columns                                                                                    |
 | Anywhere           | Add File to Chat (with nothing selected), Turn Into, Paste as Plain Text, Reveal in Markdown Source, Cut, Copy, Paste |
 
-**Add Selection to Chat** attaches the matching lines of the Markdown file to the current chat. **Edit with Copilot…** also stasdasdasdarts a message for you to finish. **Explain with Copilot** sends its question straight away. These need VS Code's chat to be turned on.
+**Add Selection to Chat** attaches the matching lines of the Markdown file to the current chat. **Edit with Copilot…** also starts a message for you to finish. **Explain with Copilot** sends its question straight away. These need VS Code's chat to be turned on.
 
 ## Installing
 

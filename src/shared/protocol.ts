@@ -113,9 +113,8 @@ export type FromWebview =
   | { type: 'copy'; text: string }
   | { type: 'highlight'; id: number; language: string; code: string; theme: { id: string; dark: boolean } }
   | { type: 'pickLanguage'; id: number; current: string }
-  /** Closes a diff shown in this one editor. */
-  | { type: 'stopComparing' }
-  | { type: 'openTextDiff' }
+  | { type: 'focused' }
+  /** The block at the top of the view, and how far into it, or below 0 for pixels above the first one. */
   | { type: 'scrolled'; block: number }
   | { type: 'barHeight'; height: number }
   /** Every change up to the `flush` with this id is in the document. */

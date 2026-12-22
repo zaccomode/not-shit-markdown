@@ -169,18 +169,14 @@ export class EditorSession {
     return this.partner !== null
   }
 
+  get side(): DiffSide {
+    return this.partner?.side ?? null
+  }
+
   /** Shows the document as one side of a diff with another. */
   setPartner(partner: DiffPartner): void {
     this.partner = partner
     this.refreshBaseline()
-  }
-
-  private stopComparing(): void {
-    // The two halves of a diff belong together.
-    if (!this.partner?.session) {
-      this.partner = null
-      this.refreshBaseline(true)
-    }
   }
 
   private baseline(): Baseline | null {
@@ -241,11 +237,8 @@ export class EditorSession {
             void vscode.window.showErrorMessage(`Not Shit Markdown could not apply an edit: ${String(error)}`)
           })
         break
-      case 'stopComparing':
-        this.stopComparing()
-        break
-      case 'openTextDiff':
-        void this.openTextDiff()
+      case 'focused':
+        this.provider.focused = this
         break
       case 'scrolled':
         this.partner?.session?.post({ type: 'scrollTo', block: message.block })
@@ -300,17 +293,17 @@ export class EditorSession {
     this.post({ type: 'highlighted', id, name: highlighter.resolve(language)?.name ?? null, spans })
   }
 
-  /** Opens the comparison in VS Code's text diff editor. */
-  private async openTextDiff(): Promise<void> {
-    const { uri } = this.document
-    const original = this.partner?.document.uri
-    if (!original) {
-      return
+  /** Opens the diff this editor is half of as Markdown source. Returns false when it is on its own. */
+  async openTextDiff(): Promise<boolean> {
+    if (!this.partner) {
+      return false
     }
-    // `override: false` asks for the text editor. It is what the built-in notebook diff uses, but is not in the typings.
-    const options = { override: false } as vscode.TextDocumentShowOptions
-    const name = uri.path.split('/').at(-1) ?? ''
-    await vscode.commands.executeCommand('vscode.diff', original, uri, `${name} (Markdown source)`, options)
+    const uris = [this.partner.document.uri, this.document.uri]
+    const [original, modified] = this.partner.side === 'original' ? uris.reverse() : uris
+    if (original && modified) {
+      await openDiff(original, modified, false)
+    }
+    return true
   }
 
   /**
@@ -353,6 +346,14 @@ export class EditorSession {
   }
 }
 
+/** Opens a diff in the editor with the id `override`, or in VS Code's text editor when that is false. */
+export async function openDiff(original: vscode.Uri, modified: vscode.Uri, override: string | false): Promise<void> {
+  // `override` is what the built-in notebook diff uses, but is not in the typings.
+  const options = { override } as vscode.TextDocumentShowOptions
+  const name = modified.path.split('/').at(-1) ?? ''
+  await vscode.commands.executeCommand('vscode.diff', original, modified, name, options)
+}
+
 /** Whether `a` is the older of two versions of a file that Git provides, or null when that is not clear. */
 function isOlder(a: vscode.Uri, b: vscode.Uri): boolean | null {
   const ref = (uri: vscode.Uri): string | null => {
@@ -389,6 +390,8 @@ export class MarkdownEditorProvider implements vscode.CustomTextEditorProvider {
       readFile(vscode.Uri.joinPath(context.extensionUri, 'dist', 'onig.wasm').fsPath),
     )
     context.subscriptions.push(
+      vscode.window.tabGroups.onDidChangeTabs(() => this.updateInDiff()),
+      vscode.window.tabGroups.onDidChangeTabGroups(() => this.updateInDiff()),
       vscode.extensions.onDidChange(() => {
         this.highlighter.reset()
         this.highlightAgain()
@@ -400,6 +403,9 @@ export class MarkdownEditorProvider implements vscode.CustomTextEditorProvider {
       }),
     )
   }
+
+  /** The editor that had the keyboard last. */
+  focused: EditorSession | undefined
 
   private highlightAgain(): void {
     for (const session of this.sessions) {
@@ -421,9 +427,11 @@ export class MarkdownEditorProvider implements vscode.CustomTextEditorProvider {
 
     const session = new EditorSession(this, document, panel)
     this.sessions.add(session)
+    panel.onDidChangeViewState(() => this.updateInDiff())
     panel.onDidDispose(() => {
       session.dispose()
       this.sessions.delete(session)
+      this.updateInDiff()
     })
     panel.webview.html = this.html(panel.webview)
     void this.pairUp(session)
@@ -454,10 +462,22 @@ export class MarkdownEditorProvider implements vscode.CustomTextEditorProvider {
         const label = 'the other version'
         original.setPartner({ document: modified.document, session: modified, side: 'original', label })
         modified.setPartner({ document: original.document, session: original, side: 'modified', label })
+        this.updateInDiff()
         return
       }
       await new Promise((resolve) => setTimeout(resolve, 50))
     }
+  }
+
+  /**
+   * Keeps the context key the commands' `when` clauses use for diffs: VS Code
+   * leaves `activeCustomEditorId` empty while one of ours is in front.
+   */
+  private updateInDiff(): void {
+    // The tab of a diff between custom editors has no input that extensions can see.
+    const tab = vscode.window.tabGroups.activeTabGroup.activeTab
+    const inDiff = tab !== undefined && !tab.input && [...this.sessions].some((session) => session.hasPartner && session.panel.visible)
+    void vscode.commands.executeCommand('setContext', 'notShitMarkdown.inDiff', inDiff)
   }
 
   private hasOwnTab(session: EditorSession): boolean {
@@ -467,14 +487,6 @@ export class MarkdownEditorProvider implements vscode.CustomTextEditorProvider {
     const open = [...this.sessions].filter((other) => other.document === session.document && !other.hasPartner)
     // The same document can be open in a tab and in a diff; the newest editors are then the diff's.
     return open.indexOf(session) < own.length
-  }
-
-  /** Opens a document compared with another, in one editor. */
-  async openCompared(original: vscode.Uri, modified: vscode.Uri): Promise<void> {
-    const document = await vscode.workspace.openTextDocument(original)
-    await vscode.commands.executeCommand('vscode.openWith', modified, MarkdownEditorProvider.viewType)
-    const session = await this.session(modified)
-    session.setPartner({ document, label: 'the other version', side: null })
   }
 
   /**
@@ -496,10 +508,14 @@ export class MarkdownEditorProvider implements vscode.CustomTextEditorProvider {
   target(argument?: unknown): EditorSession | undefined {
     const sessions = [...this.sessions]
     const id = (argument as { nsmSession?: unknown } | undefined)?.nsmSession
+    const visible = sessions.filter((session) => session.panel.visible)
+    // VS Code never calls half of a diff active, so go by which had the keyboard last.
     return (
       sessions.find((session) => session.id === id) ??
       sessions.find((session) => session.panel.active) ??
-      sessions.find((session) => session.panel.visible)
+      visible.find((session) => session === this.focused) ??
+      visible.find((session) => session.side === 'modified') ??
+      visible[0]
     )
   }
 

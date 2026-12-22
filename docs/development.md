@@ -39,4 +39,4 @@ The Markdown core comes from [copilot-live-docs](https://github.com/zaccomode/co
 
 **Diffs.** `diff.ts` compares two editor documents: top-level blocks first, then inside lists and tables, then word by word. Each change can be undone or kept as one replacement of whole blocks.
 
-**Side-by-side diffs.** VS Code's API for custom diff editors is still proposed, and extensions that use proposed APIs cannot be published. Without it, VS Code opens each half as a separate editor, and `pairUp` in `editorProvider.ts` works out which two belong together. If `customEditorDiffs` is finalised, use that instead.
+**Side-by-side diffs.** VS Code's API for custom diff editors is still proposed, and extensions that use proposed APIs cannot be published. Without it, VS Code opens each half as a separate editor, and `pairUp` in `editorProvider.ts` works out which two belong together. It also leaves `activeCustomEditorId` empty, so commands check the `notShitMarkdown.inDiff` context key too. If `customEditorDiffs` is finalised, use that instead.

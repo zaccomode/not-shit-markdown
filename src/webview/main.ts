@@ -18,7 +18,6 @@ import { DocEditor } from './docEditor.ts'
 import { docText, toPositions } from './docText.ts'
 import { button, h } from './dom.ts'
 import { Formulas, setMacros } from './formulas.ts'
-import { ReviewBar } from './reviewBar.ts'
 import { Toolbar } from './toolbar.ts'
 
 declare function acquireVsCodeApi(): { postMessage(message: FromWebview): void }
@@ -37,7 +36,6 @@ class App {
   private readonly doc: DocEditor
   private readonly codeBlocks = new CodeBlocks(post)
   private readonly toolbar: Toolbar
-  private readonly review: ReviewBar
   private readonly sessionId: string
   private readonly editable: boolean
 
@@ -53,14 +51,12 @@ class App {
   private following = 0
   private ready = false
   private readonly toolbarHost: HTMLElement
-  private readonly reviewHost: HTMLElement
   private otherBarHeight = 0
 
   constructor(root: HTMLElement, init: Extract<ToWebview, { type: 'init' }>) {
     this.sessionId = init.sessionId
     this.editable = init.editable
     const toolbarHost = h('div', { class: 'nsm-toolbar', role: 'toolbar', 'aria-label': 'Formatting', hidden: !init.editable })
-    const reviewHost = h('div', { class: 'nsm-review', hidden: true })
     this.editorHost = h('div', { class: 'nsm-editor' })
     this.actions = h(
       'div',
@@ -71,9 +67,8 @@ class App {
     )
     const page = h('div', { class: 'nsm-page' }, h('main', { class: 'nsm-doc' }, this.editorHost))
     this.scroller = h('div', { class: 'nsm-scroll' }, page, this.actions)
-    root.append(toolbarHost, reviewHost, this.scroller)
+    root.append(toolbarHost, this.scroller)
     this.toolbarHost = toolbarHost
-    this.reviewHost = reviewHost
 
     setMacros(init.mathMacros)
     const formulas = new Formulas(() => this.scroller)
@@ -91,11 +86,6 @@ class App {
       run: (command) => this.run(command),
       onNextTask: () => this.goToNextTask(),
     })
-    this.review = new ReviewBar(reviewHost, {
-      onClose: () => post({ type: 'stopComparing' }),
-      onStep: (direction) => this.step(direction),
-      onTextDiff: () => post({ type: 'openTextDiff' }),
-    })
 
     document.addEventListener('visibilitychange', () => this.doc.flush())
     this.editorHost.addEventListener('click', (event) => this.activate(this.changeAt(event.target)))
@@ -103,9 +93,12 @@ class App {
     window.addEventListener('contextmenu', (event) => this.prepareMenu(event), { capture: true })
     this.scroller.addEventListener('scroll', () => this.reportScroll(), { passive: true })
     new ResizeObserver(() => this.placeActions()).observe(this.editorHost)
-    const bars = new ResizeObserver(() => this.levelBars(true))
-    bars.observe(toolbarHost)
-    bars.observe(reviewHost)
+    new ResizeObserver(() => this.levelBars(true)).observe(toolbarHost)
+
+    window.addEventListener('focus', () => post({ type: 'focused' }))
+    if (document.hasFocus()) {
+      post({ type: 'focused' })
+    }
 
     this.ready = true
     this.refresh()
@@ -296,10 +289,6 @@ class App {
   private showChanges(): void {
     const meta: ChangesMeta = { diff: this.diff, side: this.side, active: this.active }
     this.view.dispatch(this.view.state.tr.setMeta(changesKey, meta).setMeta('preventUpdate', true))
-    const count = this.diff?.changes.length ?? 0
-    // VS Code has its own controls for keeping and undoing chat edits.
-    const shown = this.isChatEdit ? null : this.baseline
-    this.review.render(shown, this.side, count, this.active)
     this.placeActions()
   }
 
@@ -314,13 +303,22 @@ class App {
       this.showChanges()
     }
     if (reveal && change !== null) {
-      this.elementOf(change)?.scrollIntoView({ block: 'center' })
+      const element = this.elementOf(change) ?? this.blockNear(change)
+      element?.scrollIntoView({ block: 'center' })
       this.placeActions()
     }
   }
 
   private elementOf(change: number): HTMLElement | null {
     return this.editorHost.querySelector<HTMLElement>(`[data-change="${change}"]`)
+  }
+
+  /** The block nearest to a change that only the other half of a diff shows. */
+  private blockNear(change: number): HTMLElement | null {
+    const { doc } = this.view.state
+    const $at = doc.resolve(Math.min(this.diff?.changes[change]?.from ?? 0, doc.content.size))
+    const element = this.view.nodeDOM($at.posAtIndex(Math.min($at.index(0), doc.childCount - 1), 0))
+    return element instanceof HTMLElement ? element : null
   }
 
   private step(direction: 1 | -1): void {
@@ -363,10 +361,10 @@ class App {
 
   // Side by side
 
-  /** Makes up for the other half having taller bars, such as the toolbar only the editable half has. */
+  /** Makes up for the toolbar, which only the editable half has. */
   private levelBars(report: boolean): void {
-    const height = this.side === null ? 0 : this.toolbarHost.offsetHeight + this.reviewHost.offsetHeight
-    this.reviewHost.style.marginTop = this.side === null ? '' : `${Math.max(0, this.otherBarHeight - height)}px`
+    const height = this.side === null ? 0 : this.toolbarHost.offsetHeight
+    this.scroller.style.marginTop = this.side === null ? '' : `${Math.max(0, this.otherBarHeight - height)}px`
     if (report && this.side !== null) {
       post({ type: 'barHeight', height })
     }
@@ -384,6 +382,11 @@ class App {
       return
     }
     const box = block.getBoundingClientRect()
+    if (index === 0 && box.top > top) {
+      // In the space above the first block: how far above, in pixels.
+      post({ type: 'scrolled', block: top - box.top })
+      return
+    }
     const within = Math.min(1, Math.max(0, (top - box.top) / Math.max(1, box.height)))
     let nearest: [number, number] = [0, 0]
     for (const pair of this.diff.aligned) {
@@ -396,12 +399,12 @@ class App {
   }
 
   private follow(position: number): void {
-    const index = Math.floor(position)
+    const index = Math.max(0, Math.floor(position))
     const block = this.view.dom.children[index]
     if (block) {
       const box = block.getBoundingClientRect()
       this.following = performance.now() + 150
-      this.scroller.scrollTop += box.top - this.scroller.getBoundingClientRect().top + box.height * (position - index)
+      this.scroller.scrollTop += box.top - this.scroller.getBoundingClientRect().top + (position < 0 ? position : box.height * (position - index))
     }
   }
 

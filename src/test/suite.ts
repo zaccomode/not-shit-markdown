@@ -189,9 +189,8 @@ const tests: [string, () => Promise<void>][] = [
       assert.deepEqual(left.comparison?.added, ['March', 'Ship it'], 'what only the old version has')
       assert.deepEqual(right.comparison?.added, ['August'])
 
-      // The way back to the text diff, and from there to a rich one in a single editor.
-      // The text diff takes this editor's place, often before the editor can answer.
-      editor(uri, { action: 'click', selector: '.nsm-text-diff' }).then(undefined, () => {})
+      // The way back to the text diff, and from there to a rich one.
+      await vscode.commands.executeCommand('notShitMarkdown.openAsText')
       const input = await until(
         () => vscode.window.tabGroups.activeTabGroup.activeTab?.input,
         (value) => value instanceof vscode.TabInputTextDiff,
@@ -200,8 +199,12 @@ const tests: [string, () => Promise<void>][] = [
       assert.ok(input instanceof vscode.TabInputTextDiff)
       assert.equal(input.original.toString(), original.toString())
       await vscode.commands.executeCommand('notShitMarkdown.openDiff')
-      const single = await compared(uri, 'diff', 2)
-      assert.equal(single.side, null)
+      const again = await until(
+        () => editor(uri, { action: 'state' }),
+        ({ side }) => side === 'modified',
+        'the rich diff to open again',
+      )
+      assert.equal(again.comparison?.changes, 2)
     },
   ],
   [

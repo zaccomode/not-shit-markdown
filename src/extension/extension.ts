@@ -1,7 +1,7 @@
 import * as vscode from 'vscode'
 import { EDITOR_COMMANDS, type DebugAction } from '../shared/protocol.ts'
 import { openChat, type ChatOpener, type ChatRequest } from './chat.ts'
-import { MarkdownEditorProvider } from './editorProvider.ts'
+import { MarkdownEditorProvider, openDiff } from './editorProvider.ts'
 
 /** What tests use to drive the editor. Only returned when running under the test host. */
 export interface TestApi {
@@ -55,6 +55,9 @@ export function activate(context: vscode.ExtensionContext): TestApi | undefined 
       }
     }),
     register('openAsText', async (argument) => {
+      if (await provider.target(argument)?.openTextDiff()) {
+        return
+      }
       const uri = targetUri(argument) ?? provider.target()?.document.uri
       if (uri) {
         await vscode.commands.executeCommand('vscode.openWith', uri, 'default')
@@ -63,7 +66,7 @@ export function activate(context: vscode.ExtensionContext): TestApi | undefined 
     register('openDiff', async () => {
       const input = vscode.window.tabGroups.activeTabGroup.activeTab?.input
       if (input instanceof vscode.TabInputTextDiff) {
-        await provider.openCompared(input.original, input.modified)
+        await openDiff(input.original, input.modified, MarkdownEditorProvider.viewType)
       }
     }),
     register('addSelectionToChat', (argument) => toChat(argument, { selection: true })),

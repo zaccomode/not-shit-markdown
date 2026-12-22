@@ -459,7 +459,6 @@ async function checkPlan({ page, mod, shot, openFile, editorWith }) {
   await ask()
   assert.deepEqual(await addedTexts(), ['late April', 'Announce it'])
   assert.deepEqual(await removed.allTextContents(), ['March'])
-  assert.equal(await frame.locator('.nsm-review').isVisible(), false, 'there is no second set of controls')
   await overlay.waitFor({ timeout: 10_000 })
   await shot('chat-edit')
   await overlay.getByRole('button', { name: /^Undo/ }).first().click()
@@ -482,7 +481,7 @@ async function checkPlan({ page, mod, shot, openFile, editorWith }) {
   await page.waitForTimeout(1000)
 
   // Any other program changing the file is not chat's edit.
-  await writeFile(file, edited.replace('by late April', 'by March').replace('## Notes\n\n', ''))
+  await writeFile(file, edited.replace('by late April', 'by March').replace('## Notes\n\n', '').replace('Note 2 is a line', 'Note 2 is one line'))
   await retry('the file to be read again', async () => (await paragraph.textContent()) === 'Ship the new API by March.')
   await page.waitForTimeout(500)
   assert.equal((await added.count()) + (await removed.count()), 0)
@@ -501,8 +500,6 @@ async function checkPlan({ page, mod, shot, openFile, editorWith }) {
     return found.length === 2 ? found : null
   })
   await page.waitForTimeout(500)
-  const summaries = await Promise.all(halves.map((half) => half.locator('.nsm-review-summary').textContent()))
-  assert.deepEqual(summaries, ['3 changes', '3 changes'], 'both halves count the same changes')
   const places = await Promise.all(
     halves.map(async (half) => ({
       half,
@@ -527,4 +524,40 @@ async function checkPlan({ page, mod, shot, openFile, editorWith }) {
   await retry('the other half to follow', async () => Math.abs((await note(left)) - (await note(right))) < 4, 5000)
   await shot('scrolled')
   console.log('  ✓ a file clicked in Source Control opens as a rich side-by-side diff that scrolls together')
+
+  const active = () => right.locator('.nsm-change-active').first().getAttribute('data-change', { timeout: 500 })
+  const textBefore = await right.locator('.nsm-prose').textContent()
+  await right.locator('.nsm-prose > p', { hasText: 'Note 30 is' }).click()
+  await page.keyboard.press('Alt+F5')
+  const first = await retry('the next change', active, 5000)
+  await page.keyboard.press('Alt+F5')
+  await retry('the change after', async () => (await active()) !== first, 5000)
+  await page.keyboard.press('Shift+Alt+F5')
+  await retry('the change before', async () => (await active()) === first, 5000)
+  await retry('the halves to be level again', async () => Math.abs((await headingTop(left)) - (await headingTop(right))) < 2, 5000)
+  await shot('change')
+
+  const background = (locator) => locator.first().evaluate((element) => getComputedStyle(element).backgroundColor)
+  const ours = {
+    'line-delete': await background(left.locator('p.nsm-removed-line')),
+    'char-delete': await background(left.locator('span.nsm-removed')),
+    'line-insert': await background(right.locator('p.nsm-added-line')),
+    'char-insert': await background(right.locator('span.nsm-added')),
+  }
+  assert.equal(await right.locator('.nsm-prose').textContent(), textBefore, 'the keys type nothing')
+  await page.keyboard.press('F1')
+  await page.locator('.quick-input-widget input').first().waitFor({ timeout: 5000 })
+  await page.keyboard.type('Open as Markdown Source')
+  await page.waitForTimeout(500)
+  await page.keyboard.press('Enter')
+  await page.locator('.monaco-diff-editor').first().waitFor({ timeout: 10_000 })
+  await page.locator('.monaco-diff-editor .char-insert').first().waitFor({ state: 'attached', timeout: 10_000 })
+  const native = {}
+  for (const name of Object.keys(ours)) {
+    native[name] = await background(page.locator(`.monaco-diff-editor .view-overlays .${name}`))
+  }
+  await shot('text-diff')
+  assert.equal(await page.locator('.tab.dirty').count(), 0, 'nothing was edited')
+  assert.deepEqual(ours, native, 'a rich diff has the colours of a text diff')
+  console.log('  ✓ keys step through the changes in a diff, and a command shows its source in the same colours')
 }

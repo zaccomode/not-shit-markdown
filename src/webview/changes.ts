@@ -1,4 +1,4 @@
-import { DOMSerializer, type Fragment } from '@tiptap/pm/model'
+import { DOMSerializer, type Fragment, type Node as PMNode } from '@tiptap/pm/model'
 import { Plugin, PluginKey } from '@tiptap/pm/state'
 import { Decoration, DecorationSet } from '@tiptap/pm/view'
 import type { DocDiff, Mark } from '../markdown/diff.ts'
@@ -83,6 +83,38 @@ function decorationsFor(mark: Mark, side: DiffSide, active: number | null): Deco
   ]
 }
 
+/**
+ * Tints the paragraphs, headings and so on that changed, behind the words that
+ * did, as VS Code's own diff tints lines. Only for the halves of a side-by-side
+ * diff: in a single editor, old and new words share a paragraph.
+ */
+function changedLines(doc: PMNode, marks: readonly Mark[], side: DiffSide): Decoration[] {
+  if (side === null) {
+    return []
+  }
+  const lines = new Map<number, PMNode>()
+  for (const mark of marks) {
+    if (mark.kind === 'changed') {
+      // Of a list item or table, only the first line: what is inside has marks of its own.
+      let found = false
+      doc.nodesBetween(mark.from, mark.to, (node, pos) => {
+        if (!found && pos >= mark.from && node.isTextblock) {
+          lines.set(pos, node)
+          found = true
+        }
+        return !found
+      })
+    } else if (mark.inline) {
+      const $at = doc.resolve(mark.kind === 'removed' ? mark.at : mark.from)
+      if ($at.parent.isTextblock) {
+        lines.set($at.before(), $at.parent)
+      }
+    }
+  }
+  const name = side === 'original' ? 'nsm-removed-line' : 'nsm-added-line'
+  return [...lines].map(([pos, node]) => Decoration.node(pos, pos + node.nodeSize, { class: name }))
+}
+
 /** Draws the differences between the document and what it is compared with. */
 export function changesPlugin(): Plugin<ChangesState> {
   return new Plugin<ChangesState>({
@@ -92,7 +124,11 @@ export function changesPlugin(): Plugin<ChangesState> {
       apply(transaction, value, _old, state) {
         const meta = transaction.getMeta(changesKey) as ChangesMeta | undefined
         if (meta) {
-          const decorations = (meta.diff?.marks ?? []).flatMap((mark) => decorationsFor(mark, meta.side, meta.active))
+          const marks = meta.diff?.marks ?? []
+          const decorations = [
+            ...changedLines(state.doc, marks, meta.side),
+            ...marks.flatMap((mark) => decorationsFor(mark, meta.side, meta.active)),
+          ]
           return { ...meta, decorations: DecorationSet.create(state.doc, decorations) }
         }
         // Until the differences are worked out again, keep showing them where they moved to.

@@ -6,8 +6,11 @@
   --nsm-accent: var(--vscode-focusBorder, #0078d4);
   --nsm-added: var(--vscode-diffEditor-insertedTextBackground, rgba(46, 160, 67, 0.22));
   --nsm-removed: var(--vscode-diffEditor-removedTextBackground, rgba(248, 81, 73, 0.2));
-  --nsm-added-line: var(--vscode-gitDecoration-addedResourceForeground, #2ea043);
-  --nsm-removed-line: var(--vscode-gitDecoration-deletedResourceForeground, #f85149);
+  /* As in VS Code's diff editor, which tints a changed line, and the changed words in it again. */
+  --nsm-added-line: var(--vscode-diffEditor-insertedLineBackground, var(--nsm-added));
+  --nsm-removed-line: var(--vscode-diffEditor-removedLineBackground, var(--nsm-removed));
+  --nsm-added-bar: var(--vscode-gitDecoration-addedResourceForeground, #2ea043);
+  --nsm-removed-bar: var(--vscode-gitDecoration-deletedResourceForeground, #f85149);
   --nsm-code-font: var(--vscode-editor-font-family, ui-monospace, Menlo, Consolas, monospace);
 }
 
@@ -606,21 +609,6 @@ input:focus-visible {
 
 /* Comparing with another version */
 
-.nsm-review {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 12px;
-  border-bottom: 1px solid var(--nsm-border);
-  background: var(--nsm-surface);
-}
-
-.nsm-review-summary {
-  color: var(--nsm-muted);
-  font-variant-numeric: tabular-nums;
-}
-
 .nsm-change-actions {
   position: absolute;
   z-index: 10;
@@ -631,19 +619,45 @@ input:focus-visible {
   background: var(--vscode-editor-background, #ffffff);
 }
 
+.nsm-prose .nsm-added-line {
+  background: var(--nsm-added-line);
+}
+
+.nsm-prose .nsm-removed-line {
+  background: var(--nsm-removed-line);
+}
+
+/* A whole block has both tints. */
 .nsm-prose .nsm-added {
-  background: var(--nsm-added);
+  background: linear-gradient(var(--nsm-added), var(--nsm-added)) var(--nsm-added-line);
 }
 
 .nsm-prose .nsm-removed {
+  background: linear-gradient(var(--nsm-removed), var(--nsm-removed)) var(--nsm-removed-line);
+}
+
+.nsm-prose span.nsm-added {
+  background: var(--nsm-added);
+}
+
+.nsm-prose :is(span, del).nsm-removed {
   background: var(--nsm-removed);
+}
+
+/* High contrast themes outline changes instead. */
+.nsm-prose .nsm-added {
+  outline: 1px solid var(--vscode-diffEditor-insertedTextBorder, transparent);
+}
+
+.nsm-prose .nsm-removed {
+  outline: 1px solid var(--vscode-diffEditor-removedTextBorder, transparent);
 }
 
 .nsm-prose del.nsm-removed,
 .nsm-prose .nsm-removed :is(p, h1, h2, h3, h4, h5, h6, code),
 .nsm-prose .nsm-removed:is(p, h1, h2, h3, h4, h5, h6) {
   text-decoration: line-through;
-  text-decoration-color: var(--nsm-removed-line);
+  text-decoration-color: var(--nsm-removed-bar);
 }
 
 /* The original half of a side-by-side diff marks removals by colour alone. */
@@ -652,23 +666,13 @@ input:focus-visible {
   text-decoration: none;
 }
 
-.nsm-prose del.nsm-removed,
-.nsm-prose span.nsm-added {
-  border-radius: 2px;
+/* In a single editor, a bar shows which blocks changed. */
+body:not(.nsm-side) :is(.nsm-prose > .nsm-added, .nsm-prose li.nsm-added, .nsm-prose > .nsm-changed, .nsm-prose li.nsm-changed) {
+  box-shadow: -3px 0 0 var(--nsm-added-bar);
 }
 
-.nsm-prose > .nsm-added,
-.nsm-prose li.nsm-added,
-.nsm-prose > .nsm-changed,
-.nsm-prose li.nsm-changed {
-  box-shadow: -3px 0 0 var(--nsm-added-line);
-}
-
-.nsm-original .nsm-prose > .nsm-changed,
-.nsm-original .nsm-prose li.nsm-changed,
-.nsm-prose > .nsm-removed,
-.nsm-prose li.nsm-removed {
-  box-shadow: -3px 0 0 var(--nsm-removed-line);
+body:not(.nsm-side) :is(.nsm-prose > .nsm-removed, .nsm-prose li.nsm-removed) {
+  box-shadow: -3px 0 0 var(--nsm-removed-bar);
 }
 
 .nsm-prose .nsm-change-active {

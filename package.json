@@ -452,12 +452,12 @@
       "editor/title": [
         {
           "command": "notShitMarkdown.open",
-          "when": "resourceLangId == markdown && !isInDiffEditor && activeCustomEditorId != 'notShitMarkdown.editor'",
+          "when": "resourceLangId == markdown && !isInDiffEditor && activeCustomEditorId != 'notShitMarkdown.editor' && !notShitMarkdown.inDiff",
           "group": "navigation"
         },
         {
           "command": "notShitMarkdown.openDiff",
-          "when": "resourceLangId == markdown && isInDiffEditor && activeCustomEditorId != 'notShitMarkdown.editor'",
+          "when": "resourceLangId == markdown && isInDiffEditor && activeCustomEditorId != 'notShitMarkdown.editor' && !notShitMarkdown.inDiff",
           "group": "navigation"
         }
       ],
@@ -475,7 +475,7 @@
         },
         {
           "command": "notShitMarkdown.openAsText",
-          "when": "activeCustomEditorId == 'notShitMarkdown.editor'"
+          "when": "activeCustomEditorId == 'notShitMarkdown.editor' || notShitMarkdown.inDiff"
         },
         {
           "command": "notShitMarkdown.openDiff",
@@ -483,147 +483,147 @@
         },
         {
           "command": "notShitMarkdown.nextChange",
-          "when": "activeCustomEditorId == 'notShitMarkdown.editor'"
+          "when": "activeCustomEditorId == 'notShitMarkdown.editor' || notShitMarkdown.inDiff"
         },
         {
           "command": "notShitMarkdown.previousChange",
-          "when": "activeCustomEditorId == 'notShitMarkdown.editor'"
+          "when": "activeCustomEditorId == 'notShitMarkdown.editor' || notShitMarkdown.inDiff"
         },
         {
           "command": "notShitMarkdown.undoChange",
-          "when": "activeCustomEditorId == 'notShitMarkdown.editor'"
+          "when": "activeCustomEditorId == 'notShitMarkdown.editor' || notShitMarkdown.inDiff"
         },
         {
           "command": "notShitMarkdown.addSelectionToChat",
-          "when": "activeCustomEditorId == 'notShitMarkdown.editor'"
+          "when": "activeCustomEditorId == 'notShitMarkdown.editor' || notShitMarkdown.inDiff"
         },
         {
           "command": "notShitMarkdown.addFileToChat",
-          "when": "activeCustomEditorId == 'notShitMarkdown.editor'"
+          "when": "activeCustomEditorId == 'notShitMarkdown.editor' || notShitMarkdown.inDiff"
         },
         {
           "command": "notShitMarkdown.explainSelection",
-          "when": "activeCustomEditorId == 'notShitMarkdown.editor'"
+          "when": "activeCustomEditorId == 'notShitMarkdown.editor' || notShitMarkdown.inDiff"
         },
         {
           "command": "notShitMarkdown.editSelection",
-          "when": "activeCustomEditorId == 'notShitMarkdown.editor'"
+          "when": "activeCustomEditorId == 'notShitMarkdown.editor' || notShitMarkdown.inDiff"
         },
         {
           "command": "notShitMarkdown.copyAsMarkdown",
-          "when": "activeCustomEditorId == 'notShitMarkdown.editor'"
+          "when": "activeCustomEditorId == 'notShitMarkdown.editor' || notShitMarkdown.inDiff"
         },
         {
           "command": "notShitMarkdown.pasteAsText",
-          "when": "activeCustomEditorId == 'notShitMarkdown.editor'"
+          "when": "activeCustomEditorId == 'notShitMarkdown.editor' || notShitMarkdown.inDiff"
         },
         {
           "command": "notShitMarkdown.revealInSource",
-          "when": "activeCustomEditorId == 'notShitMarkdown.editor'"
+          "when": "activeCustomEditorId == 'notShitMarkdown.editor' || notShitMarkdown.inDiff"
         },
         {
           "command": "notShitMarkdown.openLink",
-          "when": "activeCustomEditorId == 'notShitMarkdown.editor'"
+          "when": "activeCustomEditorId == 'notShitMarkdown.editor' || notShitMarkdown.inDiff"
         },
         {
           "command": "notShitMarkdown.copyLink",
-          "when": "activeCustomEditorId == 'notShitMarkdown.editor'"
+          "when": "activeCustomEditorId == 'notShitMarkdown.editor' || notShitMarkdown.inDiff"
         },
         {
           "command": "notShitMarkdown.removeLink",
-          "when": "activeCustomEditorId == 'notShitMarkdown.editor'"
+          "when": "activeCustomEditorId == 'notShitMarkdown.editor' || notShitMarkdown.inDiff"
         },
         {
           "command": "notShitMarkdown.bold",
-          "when": "activeCustomEditorId == 'notShitMarkdown.editor'"
+          "when": "activeCustomEditorId == 'notShitMarkdown.editor' || notShitMarkdown.inDiff"
         },
         {
           "command": "notShitMarkdown.italic",
-          "when": "activeCustomEditorId == 'notShitMarkdown.editor'"
+          "when": "activeCustomEditorId == 'notShitMarkdown.editor' || notShitMarkdown.inDiff"
         },
         {
           "command": "notShitMarkdown.strike",
-          "when": "activeCustomEditorId == 'notShitMarkdown.editor'"
+          "when": "activeCustomEditorId == 'notShitMarkdown.editor' || notShitMarkdown.inDiff"
         },
         {
           "command": "notShitMarkdown.code",
-          "when": "activeCustomEditorId == 'notShitMarkdown.editor'"
+          "when": "activeCustomEditorId == 'notShitMarkdown.editor' || notShitMarkdown.inDiff"
         },
         {
           "command": "notShitMarkdown.editLink",
-          "when": "activeCustomEditorId == 'notShitMarkdown.editor'"
+          "when": "activeCustomEditorId == 'notShitMarkdown.editor' || notShitMarkdown.inDiff"
         },
         {
           "command": "notShitMarkdown.clearFormatting",
-          "when": "activeCustomEditorId == 'notShitMarkdown.editor'"
+          "when": "activeCustomEditorId == 'notShitMarkdown.editor' || notShitMarkdown.inDiff"
         },
         {
           "command": "notShitMarkdown.paragraph",
-          "when": "activeCustomEditorId == 'notShitMarkdown.editor'"
+          "when": "activeCustomEditorId == 'notShitMarkdown.editor' || notShitMarkdown.inDiff"
         },
         {
           "command": "notShitMarkdown.heading1",
-          "when": "activeCustomEditorId == 'notShitMarkdown.editor'"
+          "when": "activeCustomEditorId == 'notShitMarkdown.editor' || notShitMarkdown.inDiff"
         },
         {
           "command": "notShitMarkdown.heading2",
-          "when": "activeCustomEditorId == 'notShitMarkdown.editor'"
+          "when": "activeCustomEditorId == 'notShitMarkdown.editor' || notShitMarkdown.inDiff"
         },
         {
           "command": "notShitMarkdown.heading3",
-          "when": "activeCustomEditorId == 'notShitMarkdown.editor'"
+          "when": "activeCustomEditorId == 'notShitMarkdown.editor' || notShitMarkdown.inDiff"
         },
         {
           "command": "notShitMarkdown.bulletList",
-          "when": "activeCustomEditorId == 'notShitMarkdown.editor'"
+          "when": "activeCustomEditorId == 'notShitMarkdown.editor' || notShitMarkdown.inDiff"
         },
         {
           "command": "notShitMarkdown.orderedList",
-          "when": "activeCustomEditorId == 'notShitMarkdown.editor'"
+          "when": "activeCustomEditorId == 'notShitMarkdown.editor' || notShitMarkdown.inDiff"
         },
         {
           "command": "notShitMarkdown.taskList",
-          "when": "activeCustomEditorId == 'notShitMarkdown.editor'"
+          "when": "activeCustomEditorId == 'notShitMarkdown.editor' || notShitMarkdown.inDiff"
         },
         {
           "command": "notShitMarkdown.blockquote",
-          "when": "activeCustomEditorId == 'notShitMarkdown.editor'"
+          "when": "activeCustomEditorId == 'notShitMarkdown.editor' || notShitMarkdown.inDiff"
         },
         {
           "command": "notShitMarkdown.codeBlock",
-          "when": "activeCustomEditorId == 'notShitMarkdown.editor'"
+          "when": "activeCustomEditorId == 'notShitMarkdown.editor' || notShitMarkdown.inDiff"
         },
         {
           "command": "notShitMarkdown.formula",
-          "when": "activeCustomEditorId == 'notShitMarkdown.editor'"
+          "when": "activeCustomEditorId == 'notShitMarkdown.editor' || notShitMarkdown.inDiff"
         },
         {
           "command": "notShitMarkdown.addRowBefore",
-          "when": "activeCustomEditorId == 'notShitMarkdown.editor'"
+          "when": "activeCustomEditorId == 'notShitMarkdown.editor' || notShitMarkdown.inDiff"
         },
         {
           "command": "notShitMarkdown.addRowAfter",
-          "when": "activeCustomEditorId == 'notShitMarkdown.editor'"
+          "when": "activeCustomEditorId == 'notShitMarkdown.editor' || notShitMarkdown.inDiff"
         },
         {
           "command": "notShitMarkdown.addColumnBefore",
-          "when": "activeCustomEditorId == 'notShitMarkdown.editor'"
+          "when": "activeCustomEditorId == 'notShitMarkdown.editor' || notShitMarkdown.inDiff"
         },
         {
           "command": "notShitMarkdown.addColumnAfter",
-          "when": "activeCustomEditorId == 'notShitMarkdown.editor'"
+          "when": "activeCustomEditorId == 'notShitMarkdown.editor' || notShitMarkdown.inDiff"
         },
         {
           "command": "notShitMarkdown.deleteRow",
-          "when": "activeCustomEditorId == 'notShitMarkdown.editor'"
+          "when": "activeCustomEditorId == 'notShitMarkdown.editor' || notShitMarkdown.inDiff"
         },
         {
           "command": "notShitMarkdown.deleteColumn",
-          "when": "activeCustomEditorId == 'notShitMarkdown.editor'"
+          "when": "activeCustomEditorId == 'notShitMarkdown.editor' || notShitMarkdown.inDiff"
         },
         {
           "command": "notShitMarkdown.deleteTable",
-          "when": "activeCustomEditorId == 'notShitMarkdown.editor'"
+          "when": "activeCustomEditorId == 'notShitMarkdown.editor' || notShitMarkdown.inDiff"
         }
       ]
     },
@@ -631,12 +631,12 @@
       {
         "command": "notShitMarkdown.nextChange",
         "key": "alt+f5",
-        "when": "activeCustomEditorId == 'notShitMarkdown.editor'"
+        "when": "activeCustomEditorId == 'notShitMarkdown.editor' || notShitMarkdown.inDiff"
       },
       {
         "command": "notShitMarkdown.previousChange",
         "key": "shift+alt+f5",
-        "when": "activeCustomEditorId == 'notShitMarkdown.editor'"
+        "when": "activeCustomEditorId == 'notShitMarkdown.editor' || notShitMarkdown.inDiff"
       }
     ]
   },

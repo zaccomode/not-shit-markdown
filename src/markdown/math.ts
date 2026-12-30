@@ -54,7 +54,8 @@ export function cleanLatex(latex: string, block: boolean): string {
   }
   // A last backslash would escape the closing dollar sign.
   const dangling = /\\+$/.exec(clean)?.[0].length ?? 0
-  return clean.replace(/\n\s*\n/g, '\n').slice(0, dangling % 2 === 1 ? -1 : undefined).trimEnd()
+  // Markdown drops blank lines and the indent of later lines in a paragraph.
+  return clean.replace(/\n\s*/g, '\n').slice(0, dangling % 2 === 1 ? -1 : undefined).trimEnd()
 }
 
 /*
